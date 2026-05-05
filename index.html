@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTech Dave</title>
+
+  <!-- External Fonts -->
+  <link href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@700,600,500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- GSAP for Animations -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+  <style>
+    /* Color System */
+    :root {
+      --bg: #08090a;
+      --card: #0f1011;
+      --border: #1e2025;
+      --arctic: #0050D8;
+      --arctic-ice: #E8F5FF;
+      --text-primary: #f7f8f8;
+      --text-secondary: #8a8f98;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, html {
+      background: #08090a;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Add minimum height so scroll behaviour can be somewhat tested even with 1 section */
+    body {
+      min-height: 101vh;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    button {
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    /* Background radial glow */
+    .candle-glow-bg {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 55%;
+      height: 100%;
+      background: radial-gradient(
+        ellipse at 60% 50%,
+        rgba(0,80,216,0.10) 0%,
+        rgba(0,80,216,0.04) 40%,
+        transparent 70%
+      );
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Candle wrapper */
+    .candle-wrapper {
+      position: fixed;
+      right: 2%;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 480px;
+      height: 680px;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+    }
+
+    /* Candle iframe */
+    .candle-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+    }
+
+    /* Rotating Conic Gradient Border Property */
+    @property --angle {
+      syntax: '<angle>';
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    /* Header & Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 999;
+      display: flex;
+      justify-content: center;
+      transition: padding-top 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    header.scrolled {
+      padding-top: 20px;
+    }
+
+    .nav-pill-wrapper {
+      width: 100%;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 0;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    header.scrolled .nav-pill-wrapper {
+      width: max-content;
+      padding: 1px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from var(--angle),
+        transparent 20%,
+        #0050D8 40%,
+        rgba(0, 80, 216, 0.5) 50%,
+        #0050D8 60%,
+        transparent 80%
+      );
+      animation: rotate-border 3s linear infinite;
+    }
+
+    @keyframes rotate-border {
+      from { --angle: 0deg; }
+      to { --angle: 360deg; }
+    }
+
+    nav {
+      width: 100%;
+      height: 72px;
+      padding: 0 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      background: transparent;
+    }
+
+    header.scrolled nav {
+      height: 56px;
+      padding: 0 8px 0 24px;
+      gap: 32px;
+      border-radius: 9999px;
+      background: rgba(10, 11, 12, 0.75);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    /* Nav Brand */
+    .brand {
+      font-family: 'Cabinet Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+    }
+
+    .brand .full-text {
+      display: block;
+    }
+
+    .brand .circle-logo {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--arctic);
+    }
+
+    header.scrolled .brand .full-text {
+      display: none;
+    }
+
+    header.scrolled .brand .circle-logo {
+      display: flex;
+    }
+
+    /* Nav Links */
+    .links {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: gap 0.6s;
+    }
+    
+    header.scrolled .links {
+      position: static;
+      transform: none;
+      gap: 20px;
+    }
+
+    .links a {
+      transition: color 0.3s;
+    }
+
+    .links a:hover {
+      color: var(--text-primary);
+    }
+
+    .links .divider {
+      display: none;
+      width: 1px;
+      height: 14px;
+      background: var(--border);
+    }
+
+    header.scrolled .links .divider {
+      display: block;
+    }
+
+    /* Nav Button */
+    .nav-cta {
+      background: var(--arctic);
+      color: var(--text-primary);
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 14px;
+      padding: 10px 24px;
+      transition: filter 0.3s;
+    }
+
+    .nav-cta:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Hero Section */
+    #hero {
+      height: 100vh;
+      background: transparent !important;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      position: absolute;
+      left: 8%;
+      top: 50%;
+      transform: translateY(-50%);
+      max-width: 580px;
+      z-index: 2;
+    }
+
+    .hero-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--arctic);
+      border: 1px solid rgba(0, 80, 216, 0.3);
+      border-radius: 9999px;
+      padding: 6px 16px;
+      display: inline-block;
+      margin-bottom: 24px;
+    }
+
+    .hero-headline {
+      font-family: 'Cabinet Grotesk', sans-serif;
+      font-size: 80px;
+      font-weight: 700;
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+    }
+
+    .hero-headline .gradient {
+      background: linear-gradient(135deg, #0050D8 0%, #E8F5FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-sub {
+      font-family: 'Inter', sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-top: 24px;
+      max-width: 440px;
+    }
+
+    .hero-cta-row {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .btn-primary {
+      background: var(--arctic);
+      color: var(--text-primary);
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      padding: 14px 32px;
+      transition: filter 0.3s;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.15);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      font-size: 15px;
+      padding: 14px 32px;
+      transition: border-color 0.3s;
+    }
+
+    .btn-outline:hover {
+      border-color: var(--arctic);
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header id="header">
+    <div class="nav-pill-wrapper">
+      <nav>
+        <div class="brand">
+          <span class="full-text">FinTech Dave</span>
+          <div class="circle-logo">FD</div>
+        </div>
+        
+        <div class="links">
+          <a href="#">Signals</a>
+          <div class="divider"></div>
+          <a href="#">Education</a>
+          <div class="divider"></div>
+          <a href="#">Community</a>
+          <div class="divider"></div>
+          <a href="#">Pricing</a>
+        </div>
+        
+        <a href="#" class="nav-cta">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="hero">
+    <!-- Background glow -->
+    <div class="candle-glow-bg"></div>
+
+    <!-- 3D Candle iframe -->
+    <div class="candle-wrapper" id="candleWrapper">
+      <iframe
+        src="https://www.meshy.ai/embed/019df734-3310-7c86-8863-326617f572d1"
+        class="candle-iframe"
+        frameborder="0"
+        allowfullscreen
+        mozallowfullscreen="true"
+        webkitallowfullscreen="true"
+        allow="autoplay; fullscreen; xr-spatial-tracking"
+      ></iframe>
+    </div>
+    <div class="hero-content">
+      <div class="hero-badge">✦ FULL TRADING ECOSYSTEM</div>
+      
+      <div class="hero-headline">
+        <div class="hero-headline-1">Trade <span class="gradient">Smarter.</span></div>
+        <div class="hero-headline-2">Live <span class="gradient">Better.</span></div>
+      </div>
+      
+      <div class="hero-sub">
+        Signals. Management. Education.<br>
+        Community. Indicators. One platform.
+      </div>
+      
+      <div class="hero-cta-row">
+        <button class="hero-cta btn-primary">Get Started &rarr;</button>
+        <button class="hero-cta btn-outline">See How It Works</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scripts -->
+  <script>
+    // --------------------------------------------------------
+    // GSAP TEXT ENTRANCE ANIMATION
+    // --------------------------------------------------------
+    gsap.from(['.hero-badge', '.hero-headline-1', '.hero-headline-2', '.hero-sub', '.hero-cta'], {
+      opacity: 0,
+      y: 30,
+      duration: 0.8,
+      stagger: 0.15,
+      ease: 'power2.out',
+      delay: 0.3
+    });
+
+    // --------------------------------------------------------
+    // NAVIGATION SCROLL LISTENER
+    // --------------------------------------------------------
+    window.addEventListener('scroll', () => {
+      const header = document.getElementById('header');
+      if (window.scrollY > 80) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // --------------------------------------------------------
+    // CANDLE 3D IFRAME INTERACTIONS & ANIMATIONS
+    // --------------------------------------------------------
+    
+    // Entrance animation
+    const candleWrapper = document.getElementById('candleWrapper');
+    setTimeout(() => {
+      candleWrapper.style.opacity = '1';
+    }, 600);
+
+    // Scroll — move to center
+    window.addEventListener('scroll', () => {
+      const ratio = Math.min(window.scrollY / window.innerHeight, 1);
+      const right = 2 - (ratio * 2);
+      candleWrapper.style.right = right + '%';
+    });
+  </script>
+</body>
+</html>
